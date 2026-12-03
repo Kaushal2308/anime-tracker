@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#09070a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Anime Track" />
+  <title>Anime Track</title>
+  <link id="pwa-manifest" rel="manifest" />
+  <link id="pwa-icon" rel="icon" type="image/png" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" />
+  <style>
+    :root {
+      --bg-artwork-url: url("https://m.media-amazon.com/images/M/MV5BYTgyZDhmMTEtZDFhNi00MTc4LTg3NjUtYWJlNGE5Mzk2NzMxXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg");
+      --bg-base: #09070a;
+      --bg-surface: rgba(18, 12, 16, 0.78);
+      --bg-card: rgba(24, 15, 21, 0.82);
+      --bg-elevated: rgba(46, 26, 36, 0.95);
+      --ink-primary: #fdf4f5;
+      --ink-secondary: #e2c5cb;
+      --ink-muted: #a6878f;
+      --accent: #fb7185;
+      --accent-strong: #f43f5e;
+      --accent-ink: #190509;
+      --gold: #f59e0b;
+      --watching: #34d399;
+      --completed: #a78bfa;
+      --plan: #f472b6;
+      --rose: #fb7185;
+      --border: rgba(251, 113, 133, 0.25);
+      --border-strong: rgba(251, 113, 133, 0.48);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background-color: #09070a;
+      color-scheme: dark;
+      height: auto;
+      overflow-y: auto;
+    }
+
+    body {
+      margin: 0;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) 12px 92px;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #09070a;
+      color: var(--ink-primary);
+      min-height: 100vh;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .bg-layer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      background-color: #09070a;
+      background-image: var(--bg-artwork-url);
+      background-size: cover;
+      background-position: center 18%;
+      background-repeat: no-repeat;
+      filter: saturate(1.02) contrast(1.08) brightness(0.78);
+    }
+
+    .bg-scrim {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 16%, rgba(244, 63, 94, 0.12), transparent 58%),
+        linear-gradient(
+          180deg,
+          rgba(9, 7, 10, 0.30) 0%,
+          rgba(12, 8, 12, 0.50) 50%,
+          rgba(9, 7, 10, 0.78) 100%
+        );
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 540px;
+      min-width: 0;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 2px;
+      padding-right: 2px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .app-shell > *,
+    .row-2 > *,
+    .kpi-grid > *,
+    .kpi-grid-sub > *,
+    .utility-row > *,
+    .backup-quick-row > *,
+    .search-sort-row > * {
+      min-width: 0;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 2px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: var(--ink-primary);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.92);
+    }
+
+    .btn-install-app {
+      display: none;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: var(--accent-ink);
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .btn-install-app.visible {
+      display: inline-block;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-grid-sub {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 10px;
+      text-align: center;
+    }
+
+    .kpi-value {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--accent);
+    }
+
+    .kpi-value.watching { color: var(--watching); }
+    .kpi-value.completed { color: var(--completed); }
+    .kpi-value.amber { color: var(--gold); }
+    .kpi-value.violet { color: var(--plan); }
+
+    .kpi-label {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .panel-heading {
+      margin: 0 0 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-tools {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ghost-action {
+      background: none;
+      border: none;
+      color: var(--ink-secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .cancel-edit {
+      background: none;
+      border: none;
+      color: var(--rose);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      display: none;
+    }
+
+    .field {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(13, 9, 13, 0.84);
+      color: var(--ink-primary);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .field:focus {
+      border-color: var(--accent);
+    }
+
+    .dup-notice {
+      display: none;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+
+    .dup-notice.visible {
+      display: block;
+    }
+
+    .dup-notice-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dup-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .dup-btn-open {
+      background: var(--gold);
+      color: #16100a;
+    }
+
+    .dup-btn-force {
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .score-picker {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 4px 0 12px;
+    }
+
+    .score-chip {
+      padding: 9px 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(13, 9, 13, 0.84);
+      color: var(--ink-secondary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .score-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: var(--accent-ink);
+      font-size: 0.84rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .utility-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-random {
+      width: 100%;
+      padding: 10px 6px;
+      border-radius: var(--radius-md);
+      border: 1px dashed rgba(245, 158, 11, 0.6);
+      background: rgba(20, 14, 18, 0.85);
+      color: #fbbf24;
+      font-size: 0.66rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .btn-sync-all {
+      width: 100%;
+      padding: 10px 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: rgba(26, 17, 23, 0.86);
+      color: var(--accent);
+      font-size: 0.66rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .backup-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .backup-strip-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+    }
+
+    .backup-quick-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-backup-action {
+      width: 100%;
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .sync-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(26, 17, 23, 0.94);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .sync-banner.visible {
+      display: flex;
+    }
+
+    .filter-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .filter-pill {
+      flex: 0 0 auto;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .search-sort-row {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .search-sort-row .field {
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+
+    .entry-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--ink-muted);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .entry-card.status-Watching { border-left-color: var(--watching); }
+    .entry-card.status-Completed { border-left-color: var(--completed); }
+    .entry-card.status-PlanToWatch { border-left-color: var(--plan); }
+
+    .card-body {
+      display: flex;
+      gap: 13px;
+      align-items: flex-start;
+    }
+
+    .poster-box {
+      position: relative;
+      flex: 0 0 74px;
+      width: 74px;
+      height: 106px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: rgba(13, 9, 13, 0.88);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .poster-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .poster-placeholder {
+      padding: 6px;
+      text-align: center;
+      font-size: 0.64rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--ink-secondary);
+    }
+
+    .card-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .tag-Watching { background: rgba(52, 211, 153, 0.16); color: var(--watching); }
+    .tag-Completed { background: rgba(167, 139, 250, 0.18); color: var(--completed); }
+    .tag-PlanToWatch { background: rgba(244, 114, 182, 0.18); color: var(--plan); }
+
+    .score-readout {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .entry-title {
+      margin: 7px 0 2px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .entry-alias {
+      margin: 0 0 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #f472b6;
+      letter-spacing: 0.01em;
+      word-break: break-word;
+    }
+
+    .entry-meta {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+
+    .entry-stamp {
+      margin-top: 6px;
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-dec {
+      background: rgba(214, 184, 190, 0.14);
+      color: var(--ink-primary);
+    }
+
+    .btn-inc {
+      background: rgba(251, 113, 133, 0.18);
+      color: var(--accent);
+    }
+
+    .btn-cover {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--gold);
+    }
+
+    .btn-edit {
+      flex: 1;
+      min-width: 58px;
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+    }
+
+    .btn-remove {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 16px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      color: var(--ink-secondary);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 4, 8, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .modal-sub {
+      margin: 0 0 12px;
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 2px solid transparent;
+      background: rgba(13, 9, 13, 0.9);
+      cursor: pointer;
+      aspect-ratio: 2 / 3;
+    }
+
+    .gallery-item.selected {
+      border-color: var(--accent);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-badge {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(9, 7, 10, 0.84);
+      color: var(--ink-primary);
+      font-size: 0.58rem;
+      font-weight: 700;
+      padding: 3px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    input, select, button {
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .panel, .kpi-box, .backup-strip, .utility-row, .search-sort-row, .row-2, .score-picker, .filter-strip, .entry-card {
+      max-width: 100%;
+      min-width: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true"></div>
+  <div class="bg-scrim" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <header class="brand-header">
+      <h1 class="brand-title">ANIME TRACK</h1>
+      <button type="button" class="btn-install-app" id="install-app-btn" onclick="triggerInstallApp()">Install App</button>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-box">
+        <span class="kpi-value" id="kpi-total">0</span>
+        <span class="kpi-label">Total</span>
+      </div>
+      <div class="kpi-box">
+        <span class="kpi-value watching" id="kpi-watching">0</span>
+        <span class="kpi-label">Watching</span>
+      </div>
+      <div class="kpi-box">
+        <span class="kpi-value completed" id="kpi-completed">0</span>
+        <span class="kpi-label">Finished</span>
+      </div>
+    </section>
+
+    <section class="kpi-grid-sub">
+      <div class="kpi-box">
+        <span class="kpi-value amber" id="kpi-avg-score">—</span>
+        <span class="kpi-label">Avg Rating</span>
+      </div>
+      <div class="kpi-box">
+        <span class="kpi-value violet" id="kpi-episodes">0</span>
+        <span class="kpi-label">Episodes Logged</span>
+      </div>
+    </section>
+
+    <div class="backup-strip">
+      <span class="backup-strip-label">Backup &amp; Restore Watchlist</span>
+      <div class="backup-quick-row">
+        <button type="button" class="btn-backup-action" onclick="exportBackup()">Backup (.JSON)</button>
+        <button type="button" class="btn-backup-action" onclick="triggerRestorePicker()">Restore (.JSON)</button>
+      </div>
+      <input type="file" id="backup-file" accept=".json,application/json,text/plain,*/*" onchange="importBackup(event)" hidden />
+    </div>
+
+    <div class="utility-row">
+      <button type="button" class="btn-random" onclick="pickRandomPlan()">
+        RANDOM FROM PLAN LIST
+      </button>
+      <button type="button" class="btn-sync-all" onclick="syncMissingCovers(true)">
+        SYNC COVERS
+      </button>
+    </div>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <span id="form-heading">Log Anime Progress</span>
+        <div class="panel-tools">
+          <button type="button" class="ghost-action" onclick="resetForm()">Clear</button>
+          <button type="button" class="cancel-edit" id="cancel-edit-btn" onclick="resetForm()">Cancel Edit</button>
+        </div>
+      </div>
+
+      <input
+        class="field"
+        type="text"
+        id="anime-title"
+        placeholder="Primary Title (e.g., A Will Eternal)"
+        autocomplete="off"
+        oninput="checkDuplicateLive()"
+      />
+
+      <input
+        class="field"
+        type="text"
+        id="anime-alias"
+        placeholder="Alias / Chinese / Romaji Title (e.g., Yi Nian Yong Heng)"
+        autocomplete="off"
+        oninput="checkDuplicateLive()"
+      />
+
+      <div class="dup-notice" id="dup-notice">
+        <div id="dup-notice-text"></div>
+        <div class="dup-notice-actions">
+          <button type="button" class="dup-btn dup-btn-open" id="dup-open-btn">Open Existing Entry</button>
+          <button type="button" class="dup-btn dup-btn-force" onclick="allowDuplicateOnce()">Save as Separate Entry</button>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <input class="field" type="number" id="anime-season" min="1" placeholder="Season (1)" />
+        <input class="field" type="number" id="anime-episode" min="0" placeholder="Episode (0)" />
+      </div>
+
+      <select class="field" id="anime-status">
+        <option value="Watching">Watching</option>
+        <option value="Completed">Completed</option>
+        <option value="Plan to Watch">Plan to Watch</option>
+      </select>
+
+      <input class="field" type="url" id="anime-cover-url" placeholder="Cover URL Override (optional)" autocomplete="off" />
+
+      <div class="score-picker" id="score-picker">
+        <button type="button" class="score-chip" onclick="selectRating(1)">1</button>
+        <button type="button" class="score-chip" onclick="selectRating(2)">2</button>
+        <button type="button" class="score-chip" onclick="selectRating(3)">3</button>
+        <button type="button" class="score-chip" onclick="selectRating(4)">4</button>
+        <button type="button" class="score-chip" onclick="selectRating(5)">5</button>
+        <button type="button" class="score-chip" onclick="selectRating(6)">6</button>
+        <button type="button" class="score-chip" onclick="selectRating(7)">7</button>
+        <button type="button" class="score-chip" onclick="selectRating(8)">8</button>
+        <button type="button" class="score-chip" onclick="selectRating(9)">9</button>
+        <button type="button" class="score-chip" onclick="selectRating(10)">10</button>
+      </div>
+
+      <button type="button" class="btn-primary" id="save-btn" onclick="saveAnimeEntry()">Save Progress</button>
+    </section>
+
+    <div class="sync-banner" id="sync-banner">
+      <span id="sync-status-text">Searching cover images...</span>
+    </div>
+
+    <nav class="filter-strip" id="filter-strip">
+      <button type="button" class="filter-pill active" data-filter="All" onclick="setFilter('All')">All</button>
+      <button type="button" class="filter-pill" data-filter="Watching" onclick="setFilter('Watching')">Watching</button>
+      <button type="button" class="filter-pill" data-filter="Completed" onclick="setFilter('Completed')">Completed</button>
+      <button type="button" class="filter-pill" data-filter="Plan to Watch" onclick="setFilter('Plan to Watch')">Planning</button>
+    </nav>
+
+    <div class="search-sort-row">
+      <input class="field" type="search" id="search-input" placeholder="Search title or alias..." oninput="renderEntries()" />
+      <select class="field" id="sort-select" onchange="renderEntries()">
+        <option value="recent">Recent</option>
+        <option value="rating">Top Rated</option>
+        <option value="title">Title A–Z</option>
+        <option value="episodes">Episodes</option>
+      </select>
+    </div>
+
+    <section id="entries-container"></section>
+  </main>
+
+  <div class="modal-backdrop" id="poster-modal" onclick="closePosterModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 class="modal-title" id="modal-poster-title">Select Cover Art</h3>
+      <p class="modal-sub" id="modal-poster-sub">Tap any matching poster below to apply it immediately</p>
+      <div class="gallery-grid" id="modal-gallery-grid"></div>
+      <div class="modal-actions">
+        <button type="button" class="action-btn btn-cover" id="modal-google-btn">Search on Google</button>
+        <button type="button" class="action-btn btn-edit" onclick="closePosterModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function setupPwaManifestAndIcons() {
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        var ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#09070a';
+          ctx.fillRect(0, 0, 512, 512);
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 18;
+          ctx.strokeRect(24, 24, 464, 464);
+          ctx.fillStyle = '#fb7185';
+          ctx.font = 'bold 170px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('AT', 256, 268);
+          var iconDataUrl = canvas.toDataURL('image/png');
+          var iconEl = document.getElementById('pwa-icon');
+          var appleIconEl = document.getElementById('pwa-apple-icon');
+          if (iconEl) iconEl.href = iconDataUrl;
+          if (appleIconEl) appleIconEl.href = iconDataUrl;
+
+          var manifestObj = {
+            name: 'Anime Track',
+            short_name: 'Anime Track',
+            start_url: './',
+            scope: './',
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#09070a',
+            theme_color: '#09070a',
+            icons: [
+              { src: iconDataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+              { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          var manifestUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+          var manifestEl = document.getElementById('pwa-manifest');
+          if (manifestEl) manifestEl.href = manifestUrl;
+        }
+      } catch (e) {}
+    })();
+
+    var deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      var btn = document.getElementById('install-app-btn');
+      if (btn) btn.classList.add('visible');
+    });
+
+    async function triggerInstallApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        var btn = document.getElementById('install-app-btn');
+        if (btn) btn.classList.remove('visible');
+      } else {
+        alert('In Chrome, tap the three-dot menu (⋮) in the top-right corner and tap "Add to Home screen" or "Install app".');
+      }
+    }
+
+    var STORAGE_KEY = 'animetrack_ultra_entries_v14';
+    var LEGACY_KEYS = [
+      'animetrack_ultra_entries_v13',
+      'animetrack_ultra_entries_v12',
+      'animetrack_ultra_entries_v11',
+      'animetrack_ultra_entries_v10',
+      'animetrack_ultra_entries_v9',
+      'animetrack_ultra_entries_v8',
+      'animetrack_ultra_entries_v7',
+      'animetrack_ultra_entries_v6',
+      'animetrack_ultra_entries_v5',
+      'animetrack_ultra_entries_v4',
+      'animetrack_ultra_entries_v3',
+      'animetrack_ultra_entries_v2',
+      'animetrack_ultra_entries_v1',
+      'animeList'
+    ];
+    var COVER_CACHE_KEY = 'animetrack_ultra_official_covers_v10';
+    var memoryFallback = {};
+    memoryFallback[STORAGE_KEY] = '[]';
+    memoryFallback[COVER_CACHE_KEY] = '{}';
+
+    function readStorage(key) {
+      try {
+        var val = window.localStorage.getItem(key);
+        if (val !== null) return val;
+        return memoryFallback[key] !== undefined ? memoryFallback[key] : null;
+      } catch (e) {
+        return memoryFallback[key] !== undefined ? memoryFallback[key] : null;
+      }
+    }
+
+    function writeStorage(key, rawJson) {
+      memoryFallback[key] = rawJson;
+      try {
+        window.localStorage.setItem(key, rawJson);
+      } catch (e) {}
+    }
+
+    function loadEntries() {
+      var raw = readStorage(STORAGE_KEY);
+      if (raw === null) {
+        for (var i = 0; i < LEGACY_KEYS.length; i++) {
+          var legacyRaw = readStorage(LEGACY_KEYS[i]);
+          if (legacyRaw !== null) {
+            raw = legacyRaw;
+            writeStorage(STORAGE_KEY, legacyRaw);
+            break;
+          }
+        }
+      }
+      if (!raw) return [];
+      try {
+        var parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveEntries(entries) {
+      writeStorage(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function loadCoverCache() {
+      var raw = readStorage(COVER_CACHE_KEY);
+      if (!raw) return {};
+      try {
+        var parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCoverCache(cache) {
+      writeStorage(COVER_CACHE_KEY, JSON.stringify(cache));
+    }
+
+    var editingIndex = null;
+    var selectedScore = 0;
+    var activeFilter = 'All';
+    var isSyncingCovers = false;
+    var bypassDuplicateTitle = '';
+    var failedLookupSet = {};
+
+    function triggerRestorePicker() {
+      var input = document.getElementById('backup-file');
+      if (input) input.click();
+    }
+
+    function escapeText(value) {
+      return String(value === undefined || value === null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(value) {
+      return String(value === undefined || value === null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function isValidHttpUrl(url) {
+      return typeof url === 'string' && /^https?:\/\/[^\s"'<>]+$/i.test(url.trim());
+    }
+
+    function normalizeTitle(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function canonicalTitleKey(str) {
+      return normalizeTitle(str)
+        .replace(/\b(the|a|an|of)\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function selectRating(score) {
+      selectedScore = selectedScore === score ? 0 : score;
+      refreshScoreChips();
+    }
+
+    function refreshScoreChips() {
+      var chips = document.querySelectorAll('.score-chip');
+      for (var i = 0; i < chips.length; i++) {
+        chips[i].classList.toggle('active', i + 1 === selectedScore);
+      }
+    }
+
+    function setFilter(filterName) {
+      activeFilter = filterName;
+      var pills = document.querySelectorAll('.filter-pill');
+      for (var i = 0; i < pills.length; i++) {
+        pills[i].classList.toggle('active', pills[i].getAttribute('data-filter') === filterName);
+      }
+      renderEntries();
+    }
+
+    function updateKpis(entries) {
+      document.getElementById('kpi-total').textContent = String(entries.length);
+      var watchingCount = 0;
+      var completedCount = 0;
+      var ratedSum = 0;
+      var ratedCount = 0;
+      var totalEps = 0;
+
+      for (var i = 0; i < entries.length; i++) {
+        var e = entries[i];
+        if (e.status === 'Watching') watchingCount++;
+        if (e.status === 'Completed') completedCount++;
+        var r = Number(e.rating) || 0;
+        if (r > 0) {
+          ratedSum += r;
+          ratedCount++;
+        }
+        totalEps += parseInt(e.episode, 10) || 0;
+      }
+
+      document.getElementById('kpi-watching').textContent = String(watchingCount);
+      document.getElementById('kpi-completed').textContent = String(completedCount);
+      document.getElementById('kpi-avg-score').textContent =
+        ratedCount > 0 ? (ratedSum / ratedCount).toFixed(1) + '/10' : '—';
+      document.getElementById('kpi-episodes').textContent = String(totalEps);
+    }
+
+    function formatStamp() {
+      try {
+        return new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+      } catch (e) {
+        return new Date().toLocaleDateString();
+      }
+    }
+
+    function buildSearchVariants(rawTitle) {
+      var base = String(rawTitle || '').trim();
+      var strippedTags = base.replace(/[\[\(].*?[\]\)]/g, ' ').replace(/\s+/g, ' ').trim();
+      var strippedSeason = strippedTags
+        .replace(/\b(season|s|part|cour|arc)\s*\d+\b/gi, ' ')
+        .replace(/\b(2nd|3rd|4th|5th|final)\s*(season)?\b/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      var beforeColon = strippedSeason.split(':')[0].trim();
+      var withoutLeadingThe = strippedSeason.replace(/^the\s+/i, '').trim();
+
+      var rawVariants = [base, strippedTags, strippedSeason, beforeColon, withoutLeadingThe];
+      var seen = {};
+      var result = [];
+      for (var i = 0; i < rawVariants.length; i++) {
+        var v = rawVariants[i];
+        if (!v) continue;
+        var k = v.toLowerCase().trim();
+        if (!seen[k]) {
+          seen[k] = true;
+          result.push(v);
+        }
+      }
+      return result;
+    }
+
+    function scoreTitleMatch(queryTitle, candidateTitles, popularity) {
+      var q = normalizeTitle(queryTitle);
+      var qCanon = canonicalTitleKey(queryTitle);
+      var qTokens = qCanon.split(' ').filter(function(w) { return w.length > 1; });
+      var bestScore = 0;
+
+      for (var i = 0; i < candidateTitles.length; i++) {
+        var t = candidateTitles[i];
+        if (!t) continue;
+        if (String(t).trim().toLowerCase() === String(queryTitle).trim().toLowerCase()) {
+          bestScore = Math.max(bestScore, 100);
+          continue;
+        }
+        var c = normalizeTitle(t);
+        var cCanon = canonicalTitleKey(t);
+        if (!c) continue;
+
+        if (c === q || (qCanon && cCanon === qCanon)) {
+          bestScore = Math.max(bestScore, 100);
+        } else if (c.indexOf(q + ' ') === 0 || q.indexOf(c + ' ') === 0) {
+          bestScore = Math.max(bestScore, 85);
+        } else if (c.indexOf(q) === 0 || q.indexOf(c) === 0) {
+          bestScore = Math.max(bestScore, 76);
+        } else if (qCanon && cCanon && (cCanon.indexOf(qCanon) !== -1 || qCanon.indexOf(cCanon) !== -1)) {
+          bestScore = Math.max(bestScore, 64);
+        } else if (qTokens.length > 0) {
+          var cParts = cCanon.split(' ');
+          var overlap = 0;
+          for (var j = 0; j < qTokens.length; j++) {
+            if (cParts.indexOf(qTokens[j]) !== -1) overlap++;
+          }
+          var ratio = overlap / qTokens.length;
+          if (ratio >= 0.7) {
+            bestScore = Math.max(bestScore, 50 + ratio * 16);
+          }
+        }
+      }
+
+      if (bestScore < 50) return -1;
+      var popBonus = Math.min(15, Math.log10((popularity || 1) + 1) * 3);
+      return bestScore + popBonus;
+    }
+
+    async function searchAniList(title) {
+      try {
+        var query = 'query ($search: String) { Page(page: 1, perPage: 8) { media(type: ANIME, search: $search, sort: SEARCH_MATCH) { popularity synonyms title { romaji english native } coverImage { extraLarge large medium } } } }';
+        var res = await fetch('https://graphql.anilist.co', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ query: query, variables: { search: title } })
+        });
+        if (!res.ok) return [];
+        var json = await res.json();
+        var list = (json && json.data && json.data.Page && json.data.Page.media) || [];
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var item = list[i];
+          var url = item.coverImage && (item.coverImage.extraLarge || item.coverImage.large || item.coverImage.medium);
+          if (!isValidHttpUrl(url)) continue;
+          var titles = [
+            item.title && item.title.english,
+            item.title && item.title.romaji,
+            item.title && item.title.native
+          ].concat(Array.isArray(item.synonyms) ? item.synonyms : []);
+          var rank = scoreTitleMatch(title, titles, item.popularity || 0);
+          if (rank > 0) {
+            out.push({ url: url, rank: rank, source: 'AniList', label: (item.title && (item.title.english || item.title.romaji)) || title });
+          }
+        }
+        return out;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function searchMyAnimeList(title) {
+      try {
+        var res = await fetch('https://api.jikan.moe/v4/anime?q=' + encodeURIComponent(title) + '&limit=8');
+        if (!res.ok) return [];
+        var json = await res.json();
+        var list = (json && json.data) || [];
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var item = list[i];
+          var url = item.images && item.images.jpg && (item.images.jpg.large_image_url || item.images.jpg.image_url);
+          if (!isValidHttpUrl(url)) continue;
+          var altTitles = Array.isArray(item.titles) ? item.titles.map(function(t) { return t && t.title; }) : [];
+          var titles = [item.title, item.title_english, item.title_japanese].concat(altTitles);
+          var rank = scoreTitleMatch(title, titles, item.popularity || 0);
+          if (rank > 0) {
+            out.push({ url: url, rank: rank, source: 'MAL', label: item.title_english || item.title || title });
+          }
+        }
+        return out;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function searchKitsu(title) {
+      try {
+        var res = await fetch('https://kitsu.io/api/edge/anime?filter[text]=' + encodeURIComponent(title) + '&page[limit]=6', {
+          headers: { 'Accept': 'application/vnd.api+json' }
+        });
+        if (!res.ok) return [];
+        var json = await res.json();
+        var list = (json && json.data) || [];
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var attrs = list[i].attributes || {};
+          var poster = attrs.posterImage || {};
+          var url = poster.large || poster.medium || poster.original;
+          if (!isValidHttpUrl(url)) continue;
+          var tObj = attrs.titles || {};
+          var titles = [attrs.canonicalTitle, tObj.en, tObj.en_jp, tObj.en_cn, tObj.zh_cn, tObj.ja_jp];
+          var rank = scoreTitleMatch(title, titles, attrs.userCount || 0);
+          if (rank > 0) {
+            out.push({ url: url, rank: rank, source: 'Kitsu', label: attrs.canonicalTitle || title });
+          }
+        }
+        return out;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function searchBangumi(title) {
+      try {
+        var res = await fetch('https://api.bgm.tv/search/subject/' + encodeURIComponent(title) + '?type=2&responseGroup=small&max_results=8');
+        if (!res.ok) return [];
+        var json = await res.json();
+        var list = (json && json.list) || [];
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var item = list[i];
+          var rawUrl = item.images && (item.images.large || item.images.common || item.images.medium);
+          if (!isValidHttpUrl(rawUrl)) continue;
+          var url = rawUrl.replace(/^http:\/\//i, 'https://');
+          var rank = scoreTitleMatch(title, [item.name, item.name_cn], 5000);
+          if (rank > 0) {
+            out.push({ url: url, rank: rank, source: 'Bangumi', label: item.name_cn || item.name || title });
+          }
+        }
+        return out;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function searchTVMaze(title) {
+      try {
+        var res = await fetch('https://api.tvmaze.com/search/shows?q=' + encodeURIComponent(title));
+        if (!res.ok) return [];
+        var list = await res.json();
+        if (!Array.isArray(list)) return [];
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var show = list[i].show || {};
+          var url = show.image && (show.image.original || show.image.medium);
+          if (!isValidHttpUrl(url)) continue;
+          var rank = scoreTitleMatch(title, [show.name], (list[i].score || 0.5) * 8000);
+          if (rank > 0) {
+            out.push({ url: url, rank: rank - 4, source: 'TVMaze', label: show.name || title });
+          }
+        }
+        return out;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function searchIMDbOMDb(title) {
+      try {
+        var cleaned = String(title || '').trim();
+        if (!cleaned) return [];
+        var url = 'https://v3.sg.media-imdb.com/suggestion/x/' + encodeURIComponent(cleaned) + '.json';
+        var res = await fetch(url);
+        if (!res.ok) return [];
+        var json = await res.json();
+        var list = (json && Array.isArray(json.d)) ? json.d : [];
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var item = list[i];
+          var rawImg = item && item.i && item.i.imageUrl;
+          if (!isValidHttpUrl(rawImg)) continue;
+          var highResPoster = rawImg.replace(/_V1_.*\.jpg$/i, '_V1_FMjpg_UX1000_.jpg');
+          var rank = scoreTitleMatch(cleaned, [item.l], 7000);
+          if (rank > 0) {
+            out.push({
+              url: highResPoster,
+              rank: rank - 1,
+              source: 'IMDb',
+              label: item.l || cleaned
+            });
+          }
+        }
+        return out;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function collectAllCoverCandidates(rawTitle) {
+      var variants = buildSearchVariants(rawTitle);
+      var primaryQuery = variants[0] || rawTitle;
+      var results = await Promise.all([
+        searchAniList(primaryQuery),
+        searchMyAnimeList(primaryQuery),
+        searchKitsu(primaryQuery),
+        searchBangumi(primaryQuery),
+        searchTVMaze(primaryQuery),
+        searchIMDbOMDb(primaryQuery)
+      ]);
+
+      var all = [];
+      var seen = {};
+      for (var i = 0; i < results.length; i++) {
+        var list = results[i] || [];
+        for (var j = 0; j < list.length; j++) {
+          var item = list[j];
+          if (isValidHttpUrl(item.url) && !seen[item.url]) {
+            seen[item.url] = true;
+            all.push(item);
+          }
+        }
+      }
+      all.sort(function(a, b) { return b.rank - a.rank; });
+      return all;
+    }
+
+    async function collectCoverCandidatesWithFallback(primaryTitle, aliasTitle) {
+      var primaryList = primaryTitle ? await collectAllCoverCandidates(primaryTitle) : [];
+      var aliasClean = String(aliasTitle || '').trim();
+      if (!aliasClean || normalizeTitle(aliasClean) === normalizeTitle(primaryTitle)) {
+        return primaryList;
+      }
+      if (primaryList.length > 0 && primaryList[0].rank >= 80) {
+        return primaryList;
+      }
+      var aliasList = await collectAllCoverCandidates(aliasClean);
+      var merged = [];
+      var seen = {};
+      for (var i = 0; i < primaryList.length; i++) {
+        if (!seen[primaryList[i].url]) {
+          seen[primaryList[i].url] = true;
+          merged.push(primaryList[i]);
+        }
+      }
+      for (var j = 0; j < aliasList.length; j++) {
+        if (!seen[aliasList[j].url]) {
+          seen[aliasList[j].url] = true;
+          merged.push(aliasList[j]);
+        }
+      }
+      return merged;
+    }
+
+    async function resolveAnimeCover(primaryTitle, aliasTitle, forceRefresh) {
+      var cache = loadCoverCache();
+      var primaryKey = canonicalTitleKey(primaryTitle) || normalizeTitle(primaryTitle);
+      var aliasClean = String(aliasTitle || '').trim();
+      var aliasKey = aliasClean ? (canonicalTitleKey(aliasClean) || normalizeTitle(aliasClean)) : '';
+
+      if (!forceRefresh) {
+        if (primaryKey && isValidHttpUrl(cache[primaryKey])) {
+          return cache[primaryKey];
+        }
+        if (aliasKey && isValidHttpUrl(cache[aliasKey])) {
+          return cache[aliasKey];
+        }
+      }
+
+      var primaryCandidates = primaryTitle ? await collectAllCoverCandidates(primaryTitle) : [];
+      if (primaryCandidates.length > 0 && isValidHttpUrl(primaryCandidates[0].url)) {
+        if (primaryKey) cache[primaryKey] = primaryCandidates[0].url;
+        if (aliasKey) cache[aliasKey] = primaryCandidates[0].url;
+        saveCoverCache(cache);
+        return primaryCandidates[0].url;
+      }
+
+      if (aliasClean && normalizeTitle(aliasClean) !== normalizeTitle(primaryTitle)) {
+        setSyncBanner(true, 'Primary not found — trying alias "' + aliasClean + '"...');
+        var aliasCandidates = await collectAllCoverCandidates(aliasClean);
+        if (aliasCandidates.length > 0 && isValidHttpUrl(aliasCandidates[0].url)) {
+          if (primaryKey) cache[primaryKey] = aliasCandidates[0].url;
+          if (aliasKey) cache[aliasKey] = aliasCandidates[0].url;
+          saveCoverCache(cache);
+          return aliasCandidates[0].url;
+        }
+      }
+
+      return '';
+    }
+
+    function setSyncBanner(visible, text) {
+      var banner = document.getElementById('sync-banner');
+      var label = document.getElementById('sync-status-text');
+      if (text) label.textContent = text;
+      banner.classList.toggle('visible', visible);
+    }
+
+    async function syncMissingCovers(forceAll) {
+      if (isSyncingCovers) return;
+      isSyncingCovers = true;
+      if (forceAll) failedLookupSet = {};
+
+      try {
+        var entries = loadEntries();
+        var indices = [];
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i] && entries[i].title && (forceAll || !isValidHttpUrl(entries[i].coverUrl))) {
+            indices.push(i);
+          }
+        }
+
+        if (indices.length === 0) {
+          if (forceAll) alert('All entries already have cover images synced.');
+          return;
+        }
+
+        for (var k = 0; k < indices.length; k++) {
+          var idx = indices[k];
+          entries = loadEntries();
+          var current = entries[idx];
+          if (!current || !current.title) continue;
+
+          setSyncBanner(true, 'Searching web sources (' + (k + 1) + '/' + indices.length + '): ' + current.title);
+          var coverUrl = await resolveAnimeCover(current.title, current.alias || '', forceAll);
+          entries = loadEntries();
+          if (entries[idx] && entries[idx].title === current.title) {
+            if (isValidHttpUrl(coverUrl)) {
+              entries[idx].coverUrl = coverUrl;
+              delete failedLookupSet[idx];
+            } else {
+              failedLookupSet[idx] = true;
+            }
+            saveEntries(entries);
+            renderEntries();
+          }
+        }
+      } finally {
+        isSyncingCovers = false;
+        setSyncBanner(false);
+        renderEntries();
+      }
+    }
+
+    function openGoogleImageSearch(title, alias) {
+      var searchPhrase = alias && String(alias).trim() ? (title + ' ' + alias) : title;
+      var q = encodeURIComponent(searchPhrase + ' anime poster cover');
+      window.open('https://www.google.com/search?tbm=isch&q=' + q, '_blank', 'noopener');
+    }
+
+    function applyChosenCover(index, url) {
+      var entries = loadEntries();
+      if (!entries[index] || !isValidHttpUrl(url)) return;
+      entries[index].coverUrl = url;
+      var cache = loadCoverCache();
+      var key = canonicalTitleKey(entries[index].title) || normalizeTitle(entries[index].title);
+      if (key) cache[key] = url;
+      if (entries[index].alias) {
+        var aliasKey = canonicalTitleKey(entries[index].alias) || normalizeTitle(entries[index].alias);
+        if (aliasKey) cache[aliasKey] = url;
+      }
+      saveCoverCache(cache);
+      delete failedLookupSet[index];
+      saveEntries(entries);
+      renderEntries();
+      closePosterModal();
+    }
+
+    async function openCoverGallery(index) {
+      var entries = loadEntries();
+      var item = entries[index];
+      if (!item || !item.title) return;
+
+      var modal = document.getElementById('poster-modal');
+      var titleEl = document.getElementById('modal-poster-title');
+      var subEl = document.getElementById('modal-poster-sub');
+      var gridEl = document.getElementById('modal-gallery-grid');
+      var googleBtn = document.getElementById('modal-google-btn');
+
+      titleEl.textContent = item.alias ? (item.title + ' (' + item.alias + ')') : item.title;
+      subEl.textContent = item.alias
+        ? 'Searching primary title & alias across AniList, MAL, Kitsu, Bangumi, TVMaze & IMDb...'
+        : 'Searching AniList, MAL, Kitsu, Bangumi, TVMaze & IMDb...';
+      gridEl.innerHTML = '';
+      googleBtn.onclick = function() { openGoogleImageSearch(item.title, item.alias || ''); };
+      modal.classList.add('open');
+
+      var candidates = await collectCoverCandidatesWithFallback(item.title, item.alias || '');
+      if (candidates.length === 0) {
+        subEl.textContent = 'No exact match found. Tap "Search on Google" to copy a poster link, then paste it in Edit.';
+        return;
+      }
+
+      subEl.textContent = 'Found ' + candidates.length + ' matching covers — tap one to apply:';
+      var html = '';
+      var limit = Math.min(9, candidates.length);
+      for (var i = 0; i < limit; i++) {
+        var c = candidates[i];
+        var isCurrent = item.coverUrl === c.url;
+        html +=
+          '<div class="gallery-item ' + (isCurrent ? 'selected' : '') + '" onclick="applyChosenCover(' + index + ', \'' + escapeAttr(c.url) + '\')">' +
+            '<img src="' + escapeAttr(c.url) + '" alt="' + escapeAttr(c.label) + '" onerror="this.parentElement.style.display=\'none\';" />' +
+            '<span class="gallery-badge">' + escapeText(c.source) + '</span>' +
+          '</div>';
+      }
+      gridEl.innerHTML = html;
+    }
+
+    function closePosterModal() {
+      document.getElementById('poster-modal').classList.remove('open');
+      document.getElementById('modal-gallery-grid').innerHTML = '';
+    }
+
+    function findDuplicateEntry(candidateTitle, candidateAlias, ignoreIndex) {
+      var normCandidate = normalizeTitle(candidateTitle);
+      var canonCandidate = canonicalTitleKey(candidateTitle);
+      var normAlias = normalizeTitle(candidateAlias);
+      var canonAlias = canonicalTitleKey(candidateAlias);
+      if (!normCandidate && !normAlias) return null;
+
+      var entries = loadEntries();
+      for (var i = 0; i < entries.length; i++) {
+        if (ignoreIndex !== null && i === ignoreIndex) continue;
+        var existingTitle = (entries[i] && entries[i].title) || '';
+        var existingAlias = (entries[i] && entries[i].alias) || '';
+        var existingNorms = [normalizeTitle(existingTitle), normalizeTitle(existingAlias)].filter(Boolean);
+        var existingCanons = [canonicalTitleKey(existingTitle), canonicalTitleKey(existingAlias)].filter(Boolean);
+
+        var candidateNorms = [normCandidate, normAlias].filter(Boolean);
+        var candidateCanons = [canonCandidate, canonAlias].filter(Boolean);
+
+        for (var a = 0; a < candidateNorms.length; a++) {
+          if (existingNorms.indexOf(candidateNorms[a]) !== -1) {
+            return { index: i, entry: entries[i] };
+          }
+        }
+        for (var b = 0; b < candidateCanons.length; b++) {
+          if (existingCanons.indexOf(candidateCanons[b]) !== -1) {
+            return { index: i, entry: entries[i] };
+          }
+        }
+      }
+      return null;
+    }
+
+    function checkDuplicateLive() {
+      var titleVal = document.getElementById('anime-title').value.trim();
+      var aliasVal = document.getElementById('anime-alias').value.trim();
+      var notice = document.getElementById('dup-notice');
+      var noticeText = document.getElementById('dup-notice-text');
+      var openBtn = document.getElementById('dup-open-btn');
+
+      if ((!titleVal && !aliasVal) || (titleVal && bypassDuplicateTitle === normalizeTitle(titleVal))) {
+        notice.classList.remove('visible');
+        return null;
+      }
+
+      var dup = findDuplicateEntry(titleVal, aliasVal, editingIndex);
+      if (!dup) {
+        notice.classList.remove('visible');
+        return null;
+      }
+
+      var displayDupName = dup.entry.alias ? (dup.entry.title + ' (' + dup.entry.alias + ')') : dup.entry.title;
+      noticeText.innerHTML =
+        '<strong>"' + escapeText(displayDupName) + '"</strong> already exists in your list (' +
+        escapeText(dup.entry.status) + ' • S' + escapeText(dup.entry.season || 1) + ' E' + escapeText(dup.entry.episode || 0) + ').';
+      openBtn.onclick = function() {
+        notice.classList.remove('visible');
+        startEdit(dup.index);
+      };
+      notice.classList.add('visible');
+      return dup;
+    }
+
+    function allowDuplicateOnce() {
+      var titleVal = document.getElementById('anime-title').value.trim();
+      bypassDuplicateTitle = normalizeTitle(titleVal);
+      document.getElementById('dup-notice').classList.remove('visible');
+    }
+
+    async function saveAnimeEntry() {
+      var titleInput = document.getElementById('anime-title');
+      var title = titleInput.value.trim();
+      var alias = document.getElementById('anime-alias').value.trim();
+      if (!title) {
+        alert('Please enter a primary anime title.');
+        titleInput.focus();
+        return;
+      }
+
+      var normTitle = normalizeTitle(title);
+      if (bypassDuplicateTitle !== normTitle) {
+        var dup = findDuplicateEntry(title, alias, editingIndex);
+        if (dup) {
+          checkDuplicateLive();
+          var shouldOpenExisting = confirm(
+            '"' + dup.entry.title + '" is already in your list (' + dup.entry.status + ', Season ' + (dup.entry.season || 1) + ', Episode ' + (dup.entry.episode || 0) + ').\n\n' +
+            'Click OK to open and update the existing entry instead of adding a duplicate.'
+          );
+          if (shouldOpenExisting) {
+            startEdit(dup.index);
+            return;
+          }
+          alert('Tip: Add a slight difference in the title (such as "Season 2" or "Movie") or tap "Save as Separate Entry".');
+          return;
+        }
+      }
+
+      var seasonVal = Math.max(1, parseInt(document.getElementById('anime-season').value, 10) || 1);
+      var episodeVal = Math.max(0, parseInt(document.getElementById('anime-episode').value, 10) || 0);
+      var statusVal = document.getElementById('anime-status').value;
+      var customCoverInput = document.getElementById('anime-cover-url').value.trim();
+
+      var entries = loadEntries();
+      var existingCover =
+        editingIndex !== null && entries[editingIndex] ? entries[editingIndex].coverUrl || '' : '';
+      var chosenCover = isValidHttpUrl(customCoverInput) ? customCoverInput : existingCover;
+
+      var record = {
+        title: title,
+        alias: alias,
+        season: seasonVal,
+        episode: episodeVal,
+        status: statusVal,
+        rating: selectedScore,
+        coverUrl: chosenCover,
+        updatedAt: formatStamp()
+      };
+
+      var targetIndex = 0;
+      if (editingIndex !== null && entries[editingIndex]) {
+        entries[editingIndex] = record;
+        targetIndex = editingIndex;
+      } else {
+        entries.unshift(record);
+        targetIndex = 0;
+      }
+
+      delete failedLookupSet[targetIndex];
+      saveEntries(entries);
+      resetForm();
+      renderEntries();
+
+      if (!isValidHttpUrl(customCoverInput)) {
+        setSyncBanner(true, 'Searching cover for "' + title + '"...');
+        var fetchedCover = await resolveAnimeCover(title, alias, false);
+        var latest = loadEntries();
+        if (latest[targetIndex] && latest[targetIndex].title === title) {
+          if (isValidHttpUrl(fetchedCover)) {
+            latest[targetIndex].coverUrl = fetchedCover;
+            delete failedLookupSet[targetIndex];
+          } else {
+            failedLookupSet[targetIndex] = true;
+          }
+          saveEntries(latest);
+          renderEntries();
+        }
+        setSyncBanner(false);
+      }
+    }
+
+    function stepEpisode(index, delta) {
+      var entries = loadEntries();
+      if (!entries[index]) return;
+      var nextEp = Math.max(0, (parseInt(entries[index].episode, 10) || 0) + delta);
+      entries[index].episode = nextEp;
+      if (delta > 0 && entries[index].status === 'Plan to Watch' && nextEp > 0) {
+        entries[index].status = 'Watching';
+      }
+      entries[index].updatedAt = formatStamp();
+      saveEntries(entries);
+      renderEntries();
+    }
+
+    function startEdit(index) {
+      var entries = loadEntries();
+      var item = entries[index];
+      if (!item) return;
+
+      editingIndex = index;
+      bypassDuplicateTitle = '';
+      document.getElementById('dup-notice').classList.remove('visible');
+      document.getElementById('anime-title').value = item.title || '';
+      document.getElementById('anime-alias').value = item.alias || '';
+      document.getElementById('anime-season').value = item.season || 1;
+      document.getElementById('anime-episode').value = item.episode || 0;
+      document.getElementById('anime-status').value = item.status || 'Watching';
+      document.getElementById('anime-cover-url').value = item.coverUrl || '';
+      selectedScore = parseInt(item.rating, 10) || 0;
+      refreshScoreChips();
+
+      document.getElementById('form-heading').textContent = 'Update Anime Entry';
+      document.getElementById('save-btn').textContent = 'Update Progress';
+      document.getElementById('cancel-edit-btn').style.display = 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function removeEntry(index) {
+      if (!confirm('Remove this anime from your list?')) return;
+      var entries = loadEntries();
+      entries.splice(index, 1);
+      failedLookupSet = {};
+      saveEntries(entries);
+      if (editingIndex === index) resetForm();
+      renderEntries();
+    }
+
+    function resetForm() {
+      editingIndex = null;
+      selectedScore = 0;
+      bypassDuplicateTitle = '';
+      document.getElementById('dup-notice').classList.remove('visible');
+      document.getElementById('anime-title').value = '';
+      document.getElementById('anime-alias').value = '';
+      document.getElementById('anime-season').value = '';
+      document.getElementById('anime-episode').value = '';
+      document.getElementById('anime-status').value = 'Watching';
+      document.getElementById('anime-cover-url').value = '';
+      document.getElementById('form-heading').textContent = 'Log Anime Progress';
+      document.getElementById('save-btn').textContent = 'Save Progress';
+      document.getElementById('cancel-edit-btn').style.display = 'none';
+      refreshScoreChips();
+    }
+
+    function pickRandomPlan() {
+      var entries = loadEntries();
+      var planItems = entries.filter(function(e) { return e.status === 'Plan to Watch'; });
+      if (planItems.length === 0) {
+        alert("No anime found in 'Plan to Watch'.");
+        return;
+      }
+      var choice = planItems[Math.floor(Math.random() * planItems.length)];
+      var label = choice.alias ? (choice.title + ' (' + choice.alias + ')') : choice.title;
+      alert('Up next: ' + label);
+    }
+
+    function sortFilteredList(list) {
+      var sortMode = document.getElementById('sort-select').value;
+      var copy = list.slice();
+      if (sortMode === 'rating') {
+        copy.sort(function(a, b) { return (Number(b.item.rating) || 0) - (Number(a.item.rating) || 0); });
+      } else if (sortMode === 'title') {
+        copy.sort(function(a, b) { return String(a.item.title || '').localeCompare(String(b.item.title || '')); });
+      } else if (sortMode === 'episodes') {
+        copy.sort(function(a, b) { return (parseInt(b.item.episode, 10) || 0) - (parseInt(a.item.episode, 10) || 0); });
+      }
+      return copy;
+    }
+
+    function renderEntries() {
+      var entries = loadEntries();
+      updateKpis(entries);
+
+      var query = document.getElementById('search-input').value.trim().toLowerCase();
+      var container = document.getElementById('entries-container');
+
+      var matched = [];
+      for (var i = 0; i < entries.length; i++) {
+        var item = entries[i];
+        var matchesStatus = activeFilter === 'All' || item.status === activeFilter;
+        var matchesTitle = String(item.title || '').toLowerCase().indexOf(query) !== -1;
+        var matchesAlias = String(item.alias || '').toLowerCase().indexOf(query) !== -1;
+        var matchesQuery = !query || matchesTitle || matchesAlias;
+        if (matchesStatus && matchesQuery) {
+          matched.push({ item: item, idx: i });
+        }
+      }
+
+      var filtered = sortFilteredList(matched);
+
+      if (filtered.length === 0) {
+        container.innerHTML =
+          '<div class="empty-state">No matching anime entries found. Add one above or tap Restore (.JSON).</div>';
+        return;
+      }
+
+      var html = '';
+      for (var j = 0; j < filtered.length; j++) {
+        var row = filtered[j];
+        if (!row || !row.item) continue;
+        var entry = row.item;
+        var idx = row.idx;
+        var safeStatus =
+          entry.status === 'Watching' || entry.status === 'Completed' || entry.status === 'Plan to Watch'
+            ? entry.status
+            : 'Watching';
+        var statusKey = safeStatus.replace(/\s+/g, '');
+        var ratingDisplay = entry.rating ? '★ ' + escapeText(entry.rating) + '/10' : '☆ Unrated';
+        var hasCover = isValidHttpUrl(entry.coverUrl);
+        var placeholderText = failedLookupSet[idx] || !isSyncingCovers ? 'Pick Cover' : 'Searching...';
+
+        var posterMarkup = hasCover
+          ? '<img class="poster-img" src="' + escapeAttr(entry.coverUrl) + '" alt="' + escapeAttr(entry.title) + ' cover" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';" />' +
+            '<div class="poster-placeholder" style="display:none;">Pick Cover</div>'
+          : '<div class="poster-placeholder">' + placeholderText + '</div>';
+
+        var aliasMarkup = entry.alias && String(entry.alias).trim()
+          ? '<div class="entry-alias">' + escapeText(entry.alias) + '</div>'
+          : '';
+
+        html +=
+          '<article class="entry-card status-' + statusKey + '">' +
+            '<div class="card-body">' +
+              '<div class="poster-box" onclick="openCoverGallery(' + idx + ')">' + posterMarkup + '</div>' +
+              '<div class="card-main">' +
+                '<div class="card-top">' +
+                  '<span class="status-tag tag-' + statusKey + '">' + escapeText(safeStatus) + '</span>' +
+                  '<span class="score-readout">' + ratingDisplay + '</span>' +
+                '</div>' +
+                '<h2 class="entry-title">' + escapeText(entry.title) + '</h2>' +
+                aliasMarkup +
+                '<div class="entry-meta">Season ' + escapeText(entry.season !== undefined && entry.season !== null ? entry.season : 1) + ' • Episode ' + escapeText(entry.episode !== undefined && entry.episode !== null ? entry.episode : 0) + '</div>' +
+                '<div class="entry-stamp">Updated: ' + escapeText(entry.updatedAt || 'N/A') + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card-actions">' +
+              '<button type="button" class="action-btn btn-dec" onclick="stepEpisode(' + idx + ', -1)">-1</button>' +
+              '<button type="button" class="action-btn btn-inc" onclick="stepEpisode(' + idx + ', 1)">+1 Ep</button>' +
+              '<button type="button" class="action-btn btn-cover" onclick="openCoverGallery(' + idx + ')">Pick Cover</button>' +
+              '<button type="button" class="action-btn btn-edit" onclick="startEdit(' + idx + ')">Edit</button>' +
+              '<button type="button" class="action-btn btn-remove" onclick="removeEntry(' + idx + ')">✕</button>' +
+            '</div>' +
+          '</article>';
+      }
+      container.innerHTML = html;
+    }
+
+    function buildFullBackupBundle() {
+      var entries = loadEntries();
+      var coverCache = loadCoverCache();
+      var sortEl = document.getElementById('sort-select');
+      var searchEl = document.getElementById('search-input');
+
+      return {
+        app: 'Anime Track',
+        schemaVersion: 2,
+        exportedAt: new Date().toISOString(),
+        exportedLabel: formatStamp(),
+        counts: {
+          entries: entries.length,
+          cachedCovers: Object.keys(coverCache || {}).length
+        },
+        preferences: {
+          activeFilter: activeFilter || 'All',
+          sortBy: sortEl ? sortEl.value : 'recent',
+          searchQuery: searchEl ? searchEl.value : ''
+        },
+        entries: entries,
+        coverCache: coverCache
+      };
+    }
+
+    function sanitizeEntriesArray(rawArray) {
+      var sanitized = [];
+      for (var i = 0; i < rawArray.length; i++) {
+        var row = rawArray[i];
+        if (!row || typeof row.title !== 'string' || row.title.trim() === '') continue;
+        var status =
+          row.status === 'Watching' || row.status === 'Completed' || row.status === 'Plan to Watch'
+            ? row.status
+            : 'Watching';
+        sanitized.push({
+          title: row.title.trim(),
+          alias: typeof row.alias === 'string' ? row.alias.trim() : '',
+          season: Math.max(1, parseInt(row.season, 10) || 1),
+          episode: Math.max(0, parseInt(row.episode, 10) || 0),
+          status: status,
+          rating: Math.min(10, Math.max(0, parseInt(row.rating, 10) || 0)),
+          coverUrl: isValidHttpUrl(row.coverUrl) ? row.coverUrl.trim() : '',
+          updatedAt: typeof row.updatedAt === 'string' ? row.updatedAt : formatStamp()
+        });
+      }
+      return sanitized;
+    }
+
+    async function applyParsedBackupData(parsed) {
+      var rawArray = Array.isArray(parsed)
+        ? parsed
+        : parsed && Array.isArray(parsed.entries)
+        ? parsed.entries
+        : parsed && Array.isArray(parsed.animeList)
+        ? parsed.animeList
+        : null;
+
+      if (!rawArray) {
+        alert('Invalid backup file: expected a JSON array or backup bundle.');
+        return;
+      }
+
+      var sanitized = sanitizeEntriesArray(rawArray);
+
+      if (parsed && !Array.isArray(parsed) && parsed.coverCache && typeof parsed.coverCache === 'object') {
+        var currentCache = loadCoverCache();
+        var mergedCache = {};
+        for (var k in currentCache) {
+          if (Object.prototype.hasOwnProperty.call(currentCache, k) && isValidHttpUrl(currentCache[k])) {
+            mergedCache[k] = currentCache[k];
+          }
+        }
+        for (var ck in parsed.coverCache) {
+          if (Object.prototype.hasOwnProperty.call(parsed.coverCache, ck) && isValidHttpUrl(parsed.coverCache[ck])) {
+            mergedCache[ck] = parsed.coverCache[ck].trim();
+          }
+        }
+        saveCoverCache(mergedCache);
+      }
+
+      if (parsed && !Array.isArray(parsed) && parsed.preferences && typeof parsed.preferences === 'object') {
+        if (parsed.preferences.activeFilter) {
+          activeFilter = parsed.preferences.activeFilter;
+          var pills = document.querySelectorAll('.filter-pill');
+          for (var p = 0; p < pills.length; p++) {
+            pills[p].classList.toggle('active', pills[p].getAttribute('data-filter') === activeFilter);
+          }
+        }
+        var sortEl = document.getElementById('sort-select');
+        if (sortEl && parsed.preferences.sortBy) {
+          sortEl.value = parsed.preferences.sortBy;
+        }
+        var searchEl = document.getElementById('search-input');
+        if (searchEl && typeof parsed.preferences.searchQuery === 'string') {
+          searchEl.value = parsed.preferences.searchQuery;
+        }
+      }
+
+      failedLookupSet = {};
+      saveEntries(sanitized);
+      renderEntries();
+      alert('Restored ' + sanitized.length + ' entries successfully.');
+      await syncMissingCovers(false);
+    }
+
+    function exportBackup() {
+      var entries = loadEntries();
+      if (entries.length === 0) {
+        alert('Your watchlist is empty—nothing to back up.');
+        return;
+      }
+      var bundle = buildFullBackupBundle();
+      var jsonStr = JSON.stringify(bundle, null, 2);
+      try {
+        var blob = new Blob([jsonStr], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = 'anime_track_full_backup.json';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+      } catch (e) {}
+      alert("Backup ready as 'anime_track_full_backup.json'.");
+    }
+
+    function importBackup(event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          var parsed = JSON.parse(e.target.result);
+          await applyParsedBackupData(parsed);
+        } catch (err) {
+          alert('Could not read the selected JSON file.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    renderEntries();
+    syncMissingCovers(false);
+    (function lockHorizontalScroll() {
+      function resetX() {
+        if (window.scrollX !== 0) {
+          window.scrollTo(0, window.scrollY);
+        }
+        if (document.documentElement && document.documentElement.scrollLeft !== 0) {
+          document.documentElement.scrollLeft = 0;
+        }
+        if (document.body && document.body.scrollLeft !== 0) {
+          document.body.scrollLeft = 0;
+        }
+      }
+      window.addEventListener('scroll', resetX, { passive: true });
+      window.addEventListener('resize', resetX, { passive: true });
+      setTimeout(resetX, 100);
+      setTimeout(resetX, 500);
+    })();
+  </script>
+</body>
+</html>
