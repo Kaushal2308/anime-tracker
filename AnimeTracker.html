@@ -925,7 +925,7 @@
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('AT', 256, 268);
-          var iconDataUrl = canvas.toDataURL('image/png');
+          var iconDataUrl = new URL('icon.png', window.location.href).href;
           var iconEl = document.getElementById('pwa-icon');
           var appleIconEl = document.getElementById('pwa-apple-icon');
           if (iconEl) iconEl.href = iconDataUrl;
